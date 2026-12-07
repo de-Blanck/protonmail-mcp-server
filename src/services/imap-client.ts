@@ -29,6 +29,7 @@ interface ImapConfig {
     pass: string;
   };
   secure: boolean;
+  doSTARTTLS?: boolean;
   tls: {
     rejectUnauthorized: boolean;
   };
@@ -65,6 +66,9 @@ function getConfig(): ImapConfig {
     port,
     auth: { user, pass },
     secure: false, // Bridge uses STARTTLS
+    // Remote hosts must upgrade to TLS; never fall back to cleartext and send
+    // credentials unencrypted. Localhost keeps the opportunistic default.
+    ...(isLocalhost ? {} : { doSTARTTLS: true }),
     tls: {
       rejectUnauthorized: !isLocalhost // Only skip TLS validation for localhost (Bridge self-signed certs)
     },
@@ -235,7 +239,7 @@ export async function listEmails(
   offset: number
 ): Promise<{ total: number; emails: EmailMessage[] }> {
   return withClient(async (client) => {
-    const mailbox = await client.getMailboxLock(folder);
+    const mailbox = await client.getMailboxLock(folder, { readOnly: true });
     try {
       const total = (client.mailbox as MailboxObject)?.exists ?? 0;
 
@@ -284,7 +288,7 @@ export async function getEmail(
   uid: number
 ): Promise<EmailFull | null> {
   return withClient(async (client) => {
-    const mailbox = await client.getMailboxLock(folder);
+    const mailbox = await client.getMailboxLock(folder, { readOnly: true });
     try {
       let result: EmailFull | null = null;
 
@@ -325,7 +329,7 @@ export async function searchEmails(
   offset: number
 ): Promise<{ total: number; emails: EmailMessage[] }> {
   return withClient(async (client) => {
-    const mailbox = await client.getMailboxLock(folder);
+    const mailbox = await client.getMailboxLock(folder, { readOnly: true });
     try {
       // Build IMAP search query
       const searchCriteria: Record<string, unknown> = {};
