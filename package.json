@@ -1,6 +1,6 @@
 {
   "name": "protonmail-mcp-server",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Model Context Protocol (MCP) server for Proton Mail — read-only email access through Proton Bridge.",
   "type": "module",
   "main": "dist/index.js",

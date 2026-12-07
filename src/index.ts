@@ -45,7 +45,7 @@ import type { PaginatedResult, EmailMessage } from "./types.js";
 
 const server = new McpServer({
   name: "protonmail-mcp-server",
-  version: "1.0.0"
+  version: "1.0.1"
 });
 
 // ── Error handler ───────────────────────────────────────────────
